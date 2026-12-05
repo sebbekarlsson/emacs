@@ -102,7 +102,8 @@
 (advice-add 'treemacs-create-file :after #'my/treemacs-after-create-file-advice)
 
 ;; After `restart-emacs', reopen the buffer you were in at the same cursor
-;; position. Only a restart saves this, so a normal quit + start is unaffected.
+;; position, and reveal it in treemacs. Only a restart saves this, so a normal
+;; quit + start is unaffected.
 (defvar my/restart-session-file
   (expand-file-name ".cache/restart-session.eld" user-emacs-directory)
   "Where `restart-emacs' leaves the buffer and cursor position to reopen.")
@@ -145,7 +146,12 @@
           (find-file file)
           (goto-char (min (plist-get state :point) (point-max)))
           (set-window-start (selected-window)
-                            (min (plist-get state :start) (point-max))))))))
+                            (min (plist-get state :start) (point-max)))
+          ;; Show the file in treemacs too. Focus stays in the file's window.
+          ;; Skipped for dired, where treemacs-find-file would prompt for a file.
+          (when buffer-file-name
+            (with-demoted-errors "treemacs-find-file after restart: %S"
+              (treemacs-find-file))))))))
 
 (advice-add 'restart-emacs :around #'my/restart-session-capture)
 (add-hook 'kill-emacs-hook #'my/restart-session-save)
