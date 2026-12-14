@@ -298,6 +298,12 @@ and runs again when a daemon client opens its first GUI frame."
   (advice-add 'remove-yank-excluded-properties
               :after #'my/web-mode-rescan-after-yank))
 
+;; Show the React component of the current file in the browser: `M-x quickbook'.
+(use-package quickbook
+  :ensure nil
+  :load-path "~/workspace/quickbook/editor-integration/emacs"
+  :commands (quickbook quickbook-stop quickbook-stop-all quickbook-log))
+
 
 (use-package posframe) ;; required by lsp-bridge
 
